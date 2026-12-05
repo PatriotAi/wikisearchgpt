@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Loader from "./Loader";
 import { copyWithToast } from "./toast";
 
@@ -36,11 +36,24 @@ export default function SearchPage() {
     };
   }, [q]);
 
-  const gptLink = `${GPT_LINK_BASE}?q=${encodeURIComponent(q || "")}`;
+  const gptLink = `${GPT_LINK_BASE}?q=${encodeURIComponent(q)}`;
 
   const copyPageLink = () => {
     copyWithToast(window.location.href, "Посилання скопійовано!");
   };
+
+  if (!q) {
+    return (
+      <div className="search-page">
+        <div className="result-box" role="status">
+          <p className="final-text">Запит не вказано — тут нічого шукати.</p>
+          <Link to="/" className="open-btn">
+            Створити посилання
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="search-page">
@@ -51,7 +64,7 @@ export default function SearchPage() {
 
       {!finished && <Loader />}
 
-      {finished && q && (
+      {finished && (
         <div className="result-box">
           <a
             href={gptLink}
